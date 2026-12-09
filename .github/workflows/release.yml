@@ -67,7 +67,7 @@ jobs:
         run: >
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
           libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev
-          libgl1-mesa-dev libegl1-mesa-dev rpm
+          libgl1-mesa-dev libegl1-mesa-dev rpm librsvg2-bin
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:

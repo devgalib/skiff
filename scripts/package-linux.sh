@@ -10,7 +10,8 @@
 # Usage: scripts/package-linux.sh [--bin-dir DIR] [--formats tar,deb,rpm,appimage]
 #   --bin-dir   folder holding the skiff and skiff-cli binaries (default: target/release)
 #   --formats   comma-separated subset to build (default: all four)
-# Needs: dpkg-deb (deb), rpmbuild (rpm), appimagetool (appimage; or set APPIMAGETOOL=/path).
+# Needs: dpkg-deb (deb), rpmbuild (rpm), appimagetool and rsvg-convert (appimage;
+# set APPIMAGETOOL=/path if appimagetool is not on PATH).
 # Packages are built for the architecture of the machine running this script.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -129,6 +130,10 @@ if has appimage; then
   install -Dm644 LICENSE "$a/usr/share/doc/skiff/LICENSE"
   cp "packaging/linux/$id.desktop" "$a/$id.desktop"
   cp "packaging/linux/$id.svg" "$a/$id.svg"
+  # .DirIcon must be a PNG (appimagetool rejects an SVG one).
+  command -v rsvg-convert >/dev/null || { echo "rsvg-convert not found (install librsvg2-bin or librsvg2-tools)" >&2; exit 1; }
+  rsvg-convert -w 256 -h 256 "packaging/linux/$id.svg" -o "$a/.DirIcon"
+  install -Dm644 "$a/.DirIcon" "$a/usr/share/icons/hicolor/256x256/apps/$id.png"
   cat > "$a/AppRun" <<'EOF'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"

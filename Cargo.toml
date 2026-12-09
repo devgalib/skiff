@@ -20,7 +20,7 @@ repository = "https://github.com/devgalib/skiff"
 skiff-core = { path = "crates/skiff-core" }
 anyhow = "1"
 bytes = "1"
-directories = "5"
+directories = "6"
 hostname = "0.4"
 if-addrs = "0.13"
 parking_lot = "0.12"

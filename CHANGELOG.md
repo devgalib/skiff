@@ -4,6 +4,16 @@ All notable changes to Skiff are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+
+- **Transfers keep running in the background.** Closing the window while files are moving asks whether to keep Skiff running. Kept running, Skiff stays in the notification area (system tray) and finishes the transfers there.
+- The notification-area icon shows live progress; its tooltip and menu show the file, percentage, size done, speed and time left. On Windows the taskbar button shows a progress bar too.
+- Notifications when a transfer finishes or fails, or when someone wants to send you files. Clicking one opens Skiff.
+- Opening Skiff again (Start menu, desktop icon, tray icon) brings back the running window with every transfer where it was, instead of starting a second copy.
+- Settings → Receiving → **Keep running when the window is closed**, to stay ready to receive in the background.
+
 ## [0.1.1]
 
 ### Fixed
@@ -31,6 +41,7 @@ First public release.
 - Desktop app for Windows 10/11 and Linux, plus the `skiff-cli` command-line tool.
 - Packages: Windows installer and portable zip (x64, ARM64); Linux `.deb`, `.rpm`, AppImage and `.tar.gz` (x86_64, aarch64).
 
-[Unreleased]: https://github.com/devgalib/skiff/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/devgalib/skiff/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/devgalib/skiff/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/devgalib/skiff/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/devgalib/skiff/releases/tag/v0.1.0

@@ -65,6 +65,16 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-10">
+      <description>
+        <p>Transfers keep running in the background:</p>
+        <ul>
+          <li>Closing the window during a transfer offers to keep Skiff running in the notification area until it finishes.</li>
+          <li>The notification-area icon shows live progress, and notifications say when transfers finish or someone wants to send.</li>
+          <li>Opening Skiff again brings back the running window with every transfer in place.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.1" date="2026-12-09">
       <description>
         <p>Fixes for Linux:</p>

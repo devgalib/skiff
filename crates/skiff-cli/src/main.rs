@@ -213,8 +213,10 @@ fn receive(a: &Args) -> Result<ExitCode> {
             engine.respond(req.id, accept, false);
         }
         for t in engine.transfers() {
+            // A fast transfer can start and finish between two polls, so any
+            // transfer counts, not only one seen while active.
+            seen_any = true;
             if t.is_active() {
-                seen_any = true;
                 print_progress(&t);
             } else if printed.insert(t.id) {
                 finish_line(&t);

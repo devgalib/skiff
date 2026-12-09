@@ -2949,7 +2949,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 
 [[package]]
 name = "skiff"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "eframe",
  "png 0.17.16",
@@ -2957,12 +2957,13 @@ dependencies = [
  "skiff-core",
  "sysinfo",
  "tracing-subscriber",
+ "winit",
  "winresource",
 ]
 
 [[package]]
 name = "skiff-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "skiff-core",
@@ -2971,7 +2972,7 @@ dependencies = [
 
 [[package]]
 name = "skiff-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "bytes",

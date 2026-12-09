@@ -194,6 +194,13 @@ impl Engine {
         Ok(Self { rt: Some(rt), inner, port })
     }
 
+    /// Runs blocking work (such as a native file dialog) on the engine's blocking
+    /// thread pool, inside its async runtime. On Linux the file dialogs talk to the
+    /// desktop portal over D-Bus, and that code needs a runtime to be active.
+    pub fn spawn_blocking(&self, f: impl FnOnce() + Send + 'static) {
+        self.inner.handle.spawn_blocking(f);
+    }
+
     /// Called (from any thread) whenever visible state changes.
     pub fn on_change(&self, f: impl Fn() + Send + Sync + 'static) {
         self.inner.signal.set(Arc::new(f));

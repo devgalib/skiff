@@ -26,6 +26,11 @@ sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 tracing-subscriber.workspace = true
 png = { version = "0.17", optional = true }
 
+# Only to pick winit's X11 backend: winit 0.30 delivers dropped files on X11 but
+# not on native Wayland. Same version eframe already uses.
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["x11"] }
+
 # Embeds the app icon and version info into skiff.exe.
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"

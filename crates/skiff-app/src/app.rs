@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::{Duration, Instant};
 
@@ -20,6 +21,10 @@ use crate::theme;
 use crate::views;
 use crate::widgets::{self, ButtonKind};
 
+/// False when the window system can't deliver dropped files (native Wayland
+/// with winit 0.30); the send area then only offers its buttons.
+pub static DROP_SUPPORTED: AtomicBool = AtomicBool::new(true);
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Devices,
@@ -30,6 +35,7 @@ pub enum Page {
 pub enum Picked {
     Send(Vec<PathBuf>),
     DownloadDir(PathBuf),
+    DialogFailed,
 }
 
 #[derive(Clone, Copy)]
@@ -110,35 +116,44 @@ impl SkiffApp {
         }
     }
 
-    /// Opens a native picker on a helper thread so the UI keeps rendering.
+    /// Opens a native picker off the UI thread so the UI keeps rendering.
     pub fn pick_to_send(&self, ctx: &egui::Context, folders: bool) {
-        let tx = self.picks_tx.clone();
-        let ctx = ctx.clone();
-        std::thread::spawn(move || {
+        self.run_dialog(ctx, move || {
             let dialog = rfd::FileDialog::new();
             let picked = if folders {
                 dialog.set_title("Choose folders to send").pick_folders()
             } else {
                 dialog.set_title("Choose files to send").pick_files()
             };
-            if let Some(paths) = picked.filter(|p| !p.is_empty()) {
-                let _ = tx.send(Picked::Send(paths));
-                ctx.request_repaint();
-            }
+            picked.filter(|p| !p.is_empty()).map(Picked::Send)
         });
     }
 
     pub fn pick_download_dir(&self, ctx: &egui::Context) {
+        let start = self.engine.settings().download_dir;
+        self.run_dialog(ctx, move || {
+            rfd::FileDialog::new()
+                .set_title("Where should received files go?")
+                .set_directory(start)
+                .pick_folder()
+                .map(Picked::DownloadDir)
+        });
+    }
+
+    /// Runs a file dialog inside the engine's runtime (the Linux desktop portal
+    /// backend needs one). If the dialog fails, the app shows a message instead
+    /// of going down with it.
+    fn run_dialog(&self, ctx: &egui::Context, dialog: impl FnOnce() -> Option<Picked> + Send + 'static) {
         let tx = self.picks_tx.clone();
         let ctx = ctx.clone();
-        let start = self.engine.settings().download_dir;
-        std::thread::spawn(move || {
-            if let Some(dir) =
-                rfd::FileDialog::new().set_title("Where should received files go?").set_directory(start).pick_folder()
-            {
-                let _ = tx.send(Picked::DownloadDir(dir));
-                ctx.request_repaint();
-            }
+        self.engine.spawn_blocking(move || {
+            let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(dialog)) {
+                Ok(Some(picked)) => picked,
+                Ok(None) => return,
+                Err(_) => Picked::DialogFailed,
+            };
+            let _ = tx.send(result);
+            ctx.request_repaint();
         });
     }
 
@@ -159,6 +174,9 @@ impl SkiffApp {
                     s.download_dir = dir;
                     self.engine.update_settings(s);
                     self.toast("Download folder updated", ToastKind::Success);
+                }
+                Picked::DialogFailed => {
+                    self.toast("The file chooser could not be opened", ToastKind::Error);
                 }
             }
         }

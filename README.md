@@ -113,6 +113,10 @@ skiff-cli send 192.168.1.20 ./photos ./notes.txt --streams 8 --memory 1024
 
 - **Other Linux firewalls:** allow UDP port 47800 (discovery) and TCP port 47801 (transfers).
 
+**Linux: drag and drop or sharpness.** Drag and drop needs X11, so on Wayland desktops (Fedora, Ubuntu) Skiff runs through XWayland. If text looks soft with fractional scaling, start it with `SKIFF_WAYLAND=1 skiff` for native Wayland; then use **Add files** / **Add folder** instead of dropping.
+
+**Skiff closed unexpectedly:** it writes `crash.log` next to its settings: `~/.config/skiff/` on Linux, `%APPDATA%\Skiff\config\` on Windows. Please attach it to a [bug report](https://github.com/devgalib/skiff/issues/new/choose).
+
 **Transfers are slow:** use 5 GHz Wi-Fi or Ethernet if you can. Try the **Max speed** preset, or more parallel connections.
 
 ## Build from source

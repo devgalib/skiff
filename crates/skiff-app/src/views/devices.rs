@@ -276,6 +276,7 @@ fn composer(app: &mut SkiffApp, ui: &mut Ui, peers: &[Peer]) {
 
         // Drop zone.
         let empty = app.compose.items.is_empty();
+        let can_drop = crate::app::DROP_SUPPORTED.load(std::sync::atomic::Ordering::Relaxed);
         let zone_h = if empty { 176.0 } else { 92.0 };
         let (zone, zresp) = ui.allocate_exact_size(vec2(ui.available_width(), zone_h), Sense::click());
         let files_hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
@@ -289,14 +290,18 @@ fn composer(app: &mut SkiffApp, ui: &mut Ui, peers: &[Peer]) {
             p.text(
                 zone.center() + vec2(0.0, 10.0),
                 Align2::CENTER_CENTER,
-                "Drop files or folders here",
+                if can_drop { "Drop files or folders here" } else { "Click to choose files" },
                 widgets::font(15.0),
                 theme::TEXT,
             );
             p.text(
                 zone.center() + vec2(0.0, 32.0),
                 Align2::CENTER_CENTER,
-                "or click to browse — any size, any number",
+                if can_drop {
+                    "or click to browse — any size, any number"
+                } else {
+                    "or use Add files / Add folder — any size"
+                },
                 widgets::font(12.0),
                 theme::MUTED,
             );
@@ -304,7 +309,7 @@ fn composer(app: &mut SkiffApp, ui: &mut Ui, peers: &[Peer]) {
             p.text(
                 zone.center() - vec2(0.0, 9.0),
                 Align2::CENTER_CENTER,
-                "➕  Drop more here",
+                if can_drop { "➕  Drop more here" } else { "➕  Add more" },
                 widgets::font(14.0),
                 theme::TEXT,
             );

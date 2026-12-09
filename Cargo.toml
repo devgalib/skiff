@@ -8,7 +8,7 @@ members = [
 default-members = ["crates/skiff-app", "crates/skiff-cli"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "GPL-3.0-or-later"
 rust-version = "1.89"
@@ -40,7 +40,8 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 strip = true
-panic = "abort"
+# Unwinding (the default) lets a failure in a background thread be contained
+# instead of closing the whole app.
 
 # Keep dev builds of the GUI responsive.
 [profile.dev.package."*"]

@@ -79,7 +79,7 @@ jobs:
             "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.arch }}.AppImage"
           chmod +x "$RUNNER_TEMP/appimagetool"
       - name: Package
-        run: APPIMAGETOOL="$RUNNER_TEMP/appimagetool" scripts/package-linux.sh
+        run: APPIMAGETOOL="$RUNNER_TEMP/appimagetool" bash scripts/package-linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ matrix.arch }}

@@ -117,7 +117,7 @@ if has rpm; then
   mkdir -p "$top"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
   rpmbuild -bb --define "_topdir $top" --define "repo $PWD" --define "ver $ver" \
     --define "bindir_src $bin_dir" packaging/linux/skiff.spec
-  find "$top/RPMS" -name '*.rpm' -exec cp {} dist/ \;
+  cp "$top"/RPMS/*/*.rpm dist/
   echo "built $(cd dist && ls skiff-"$ver"-*.rpm)"
 fi
 

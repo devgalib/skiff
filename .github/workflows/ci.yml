@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded PR pushes are cancelled; every commit on main gets a full run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -90,7 +91,7 @@ jobs:
       - run: cargo build --release --locked
       - run: cargo test --workspace --locked
       - name: Build the RPM
-        run: scripts/package-linux.sh --formats rpm
+        run: bash scripts/package-linux.sh --formats rpm
       - name: Install the RPM
         run: dnf install -y ./dist/skiff-*.rpm && skiff-cli --help
 

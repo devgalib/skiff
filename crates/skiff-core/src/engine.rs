@@ -132,6 +132,27 @@ impl Inner {
     }
 }
 
+/// Read-only access to the engine's state from any thread; see [`Engine::watch`].
+#[derive(Clone)]
+pub struct EngineWatch {
+    inner: Arc<Inner>,
+}
+
+impl EngineWatch {
+    /// All transfers, newest first.
+    pub fn transfers(&self) -> Vec<Arc<Transfer>> {
+        self.inner.transfers.read().iter().rev().cloned().collect()
+    }
+
+    pub fn incoming(&self) -> Vec<IncomingRequest> {
+        self.inner.incoming.lock().iter().map(|p| p.view.clone()).collect()
+    }
+
+    pub fn settings(&self) -> Settings {
+        self.inner.settings.read().clone()
+    }
+}
+
 pub struct Engine {
     rt: Option<Runtime>,
     inner: Arc<Inner>,
@@ -309,6 +330,12 @@ impl Engine {
 
     pub fn incoming(&self) -> Vec<IncomingRequest> {
         self.inner.incoming.lock().iter().map(|p| p.view.clone()).collect()
+    }
+
+    /// A cloneable, read-only view for other threads, such as a tray icon that
+    /// follows progress while the window is hidden.
+    pub fn watch(&self) -> EngineWatch {
+        EngineWatch { inner: self.inner.clone() }
     }
 
     /// Accepts or declines an incoming request. `trust` remembers the sender.

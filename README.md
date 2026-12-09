@@ -22,6 +22,7 @@ No cloud, no accounts, no size limits. A native Rust app for **Windows 10/11** a
 - **Parallel connections:** each transfer is split across 1–32 TCP streams for maximum speed.
 - **You choose the memory budget:** from 64 MB up to 75% of your RAM, shared by all transfers.
 - **Several transfers at once:** keep sending while other transfers run. Pause, resume or cancel each one.
+- **Keeps going in the background:** close the window mid-transfer and Skiff asks whether to keep running. It then finishes in the notification area (system tray), with live progress on its icon and taskbar button, and a notification when done. Opening Skiff again brings back the same window.
 - **Ask first:** the receiver approves every transfer. Trusted devices can auto-accept.
 - **Verified:** every chunk is checksummed. Lost chunks are resent automatically, and interrupted transfers clean up after themselves.
 - **Light and private:** one small native binary, no web view, no telemetry, no internet connection.
@@ -114,6 +115,8 @@ skiff-cli send 192.168.1.20 ./photos ./notes.txt --streams 8 --memory 1024
 - **Other Linux firewalls:** allow UDP port 47800 (discovery) and TCP port 47801 (transfers).
 
 **Linux: drag and drop or sharpness.** Drag and drop needs X11, so on Wayland desktops (Fedora, Ubuntu) Skiff runs through XWayland. If text looks soft with fractional scaling, start it with `SKIFF_WAYLAND=1 skiff` for native Wayland; then use **Add files** / **Add folder** instead of dropping.
+
+**Linux: no Skiff icon in the top bar.** The notification-area icon uses the StatusNotifierItem standard (KDE, Xfce, Cinnamon, MATE, Budgie). Plain GNOME needs the *AppIndicator and KStatusNotifierItem Support* extension (preinstalled on Ubuntu; `gnome-shell-extension-appindicator` on Fedora). Without it Skiff minimizes instead of hiding when it keeps running, and opening Skiff again brings it back.
 
 **Skiff closed unexpectedly:** it writes `crash.log` next to its settings: `~/.config/skiff/` on Linux, `%APPDATA%\Skiff\config\` on Windows. Please attach it to a [bug report](https://github.com/devgalib/skiff/issues/new/choose).
 

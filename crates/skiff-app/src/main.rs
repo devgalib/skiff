@@ -4,8 +4,12 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
+mod background;
 mod icon;
+mod instance;
 mod theme;
+#[cfg(windows)]
+mod toast_windows;
 mod views;
 mod widgets;
 
@@ -27,6 +31,14 @@ fn main() -> eframe::Result<()> {
     // SKIFF_CONFIG=path/to/settings.json runs with a separate profile
     // (portable installs, or two instances on one machine).
     let config = std::env::var_os("SKIFF_CONFIG").map(std::path::PathBuf::from);
+
+    // Already running (perhaps hidden in the notification area)? Show that one.
+    let settings_path = config.clone().unwrap_or_else(skiff_core::Settings::default_path);
+    if instance::signal_existing(&settings_path) {
+        return Ok(());
+    }
+    let instance = instance::Instance::claim(&settings_path);
+
     let engine = match skiff_core::Engine::start(config) {
         Ok(e) => e,
         Err(e) => {
@@ -50,7 +62,7 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Skiff",
         options,
-        Box::new(move |cc| Ok(Box::new(app::SkiffApp::new(cc, engine, icon, ICON_SIZE)))),
+        Box::new(move |cc| Ok(Box::new(app::SkiffApp::new(cc, engine, icon, ICON_SIZE, instance)))),
     )
 }
 

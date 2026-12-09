@@ -132,6 +132,19 @@ pub fn show(app: &mut SkiffApp, ui: &mut Ui) {
                     widgets::toggle(ui, &mut s.auto_accept_trusted);
                 },
             );
+            widgets::divider(ui);
+            widgets::setting_row(
+                ui,
+                "Keep running when the window is closed",
+                if cfg!(windows) {
+                    "Skiff stays in the notification area (by the clock), visible to others and ready to receive. Closing while a transfer runs always asks first."
+                } else {
+                    "Skiff stays in the notification area, visible to others and ready to receive. Closing while a transfer runs always asks first."
+                },
+                |ui| {
+                    widgets::toggle(ui, &mut s.run_in_background);
+                },
+            );
             ui.add_space(6.0);
             if s.trusted.is_empty() {
                 ui.label(

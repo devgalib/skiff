@@ -8,6 +8,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
@@ -17,6 +18,8 @@ use eframe::egui::{
 use skiff_core::protocol::DEFAULT_TRANSFER_PORT;
 use skiff_core::{Direction, Engine, TransferStatus};
 
+use crate::background::{Request, Shell};
+use crate::instance::Instance;
 use crate::theme;
 use crate::views;
 use crate::widgets::{self, ButtonKind};
@@ -67,12 +70,26 @@ pub struct SkiffApp {
     manual_open: bool,
     manual_addr: String,
     manual_error: Option<String>,
+    pub shell: Arc<Shell>,
+    /// Kept for the app's lifetime; dropping it on quit removes the lock file.
+    _instance: Option<Instance>,
+    /// The "transfers are still running" question is open.
+    close_prompt: bool,
+    close_remember: bool,
+    /// The window may really close now.
+    quitting: bool,
     #[cfg(feature = "screenshot")]
     shot: Option<(PathBuf, Instant, bool)>,
 }
 
 impl SkiffApp {
-    pub fn new(cc: &eframe::CreationContext<'_>, engine: Engine, icon: Vec<u8>, icon_size: u32) -> Self {
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        engine: Engine,
+        icon: Vec<u8>,
+        icon_size: u32,
+        instance: Option<Instance>,
+    ) -> Self {
         theme::apply(&cc.egui_ctx);
         let ctx = cc.egui_ctx.clone();
         engine.on_change(move || ctx.request_repaint());
@@ -84,6 +101,14 @@ impl SkiffApp {
         );
         let (picks_tx, picks_rx) = channel();
         let settings_ui = views::settings::SettingsUi::new(&engine);
+        let shell = Shell::new(cc.egui_ctx.clone());
+        #[cfg(windows)]
+        shell.set_native_window(cc);
+        shell.start(engine.watch());
+        if let Some(i) = &instance {
+            let s = shell.clone();
+            i.serve(move || s.show_window());
+        }
         #[allow(unused_mut)]
         let mut app = Self {
             engine,
@@ -101,6 +126,11 @@ impl SkiffApp {
             manual_open: false,
             manual_addr: String::new(),
             manual_error: None,
+            shell,
+            _instance: instance,
+            close_prompt: false,
+            close_remember: false,
+            quitting: false,
             #[cfg(feature = "screenshot")]
             shot: None,
         };
@@ -355,6 +385,125 @@ impl SkiffApp {
         }
     }
 
+    /// Transfers and offers waiting for an answer: what closing would stop.
+    fn busy_count(&self) -> usize {
+        self.engine.transfers().iter().filter(|t| t.is_active()).count() + self.engine.incoming().len()
+    }
+
+    /// The window's close button (or Alt+F4, or the taskbar's "Close window").
+    fn on_close_requested(&mut self, ctx: &egui::Context) {
+        if self.busy_count() > 0 {
+            self.close_prompt = true;
+        } else if self.engine.settings().run_in_background {
+            self.shell.hide_window(0);
+        } else {
+            self.quit(ctx);
+        }
+    }
+
+    /// "Quit Skiff" in the tray menu: asks first while something is running.
+    fn on_quit_requested(&mut self, ctx: &egui::Context) {
+        if self.busy_count() > 0 {
+            self.close_prompt = true;
+        } else {
+            self.quit(ctx);
+        }
+    }
+
+    fn quit(&mut self, ctx: &egui::Context) {
+        self.quitting = true;
+        self.shell.remove_tray();
+        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+    }
+
+    fn keep_running(&mut self) {
+        if self.close_remember {
+            let mut s = self.engine.settings();
+            s.run_in_background = true;
+            self.engine.update_settings(s);
+            self.settings_ui = views::settings::SettingsUi::new(&self.engine);
+        }
+        self.close_prompt = false;
+        self.shell.hide_window(self.engine.transfers().iter().filter(|t| t.is_active()).count());
+    }
+
+    /// Asked when closing would stop transfers: keep them running in the
+    /// background (the default), or quit and stop them.
+    fn close_dialog(&mut self, ctx: &egui::Context) {
+        if !self.close_prompt {
+            return;
+        }
+        let active: Vec<_> = self.engine.transfers().into_iter().filter(|t| t.is_active()).collect();
+        let waiting = self.engine.incoming().len();
+        if active.is_empty() && waiting == 0 {
+            // Everything finished while the question was open: nothing to lose.
+            self.close_prompt = false;
+            return;
+        }
+        let total: u64 = active.iter().map(|t| t.total_bytes()).sum();
+        let done: u64 = active.iter().map(|t| t.bytes_done()).sum::<u64>().min(total);
+        let what = match active.len() {
+            0 => format!(
+                "{} waiting for your answer",
+                skiff_core::fmt::count(waiting as u64, "device is", "devices are")
+            ),
+            1 => format!("“{}” is {:.0}% done", active[0].title(), active[0].progress() * 100.0),
+            n => format!(
+                "{n} transfers are {:.0}% done ({} of {})",
+                if total > 0 { done as f64 * 100.0 / total as f64 } else { 0.0 },
+                skiff_core::fmt::bytes(done),
+                skiff_core::fmt::bytes(total)
+            ),
+        };
+        let then = if self.shell.has_tray() {
+            "Keep Skiff running to finish them in the background; their progress shows on Skiff's icon in the notification area."
+        } else {
+            "Keep Skiff running to finish them with the window minimized."
+        };
+        let modal = Modal::new(Id::new("close-while-busy"))
+            .frame(widgets::card().inner_margin(Margin::same(26)).shadow(widgets::shadow()))
+            .backdrop_color(Color32::from_black_alpha(160));
+        let mut choice: Option<bool> = None;
+        let mut cancel = false;
+        let resp = modal.show(ctx, |ui| {
+            ui.set_width(460.0);
+            ui.label(RichText::new("Transfers are still running").size(20.0).strong().color(theme::TEXT));
+            ui.add_space(6.0);
+            ui.label(RichText::new(format!("{what}. Quitting now stops them. {then}")).size(13.5).color(theme::MUTED));
+            ui.add_space(16.0);
+            ui.horizontal(|ui| {
+                widgets::toggle(ui, &mut self.close_remember);
+                ui.add_space(6.0);
+                ui.label(
+                    RichText::new("Always keep running in the background when I close the window")
+                        .size(13.0)
+                        .color(theme::TEXT),
+                );
+            });
+            ui.add_space(20.0);
+            ui.horizontal(|ui| {
+                cancel = widgets::button(ui, "Cancel", ButtonKind::Ghost, true, None).clicked();
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if widgets::primary(ui, "Keep running").clicked() {
+                        choice = Some(true);
+                    }
+                    if widgets::button(ui, "Quit and stop", ButtonKind::Danger, true, None).clicked() {
+                        choice = Some(false);
+                    }
+                });
+            });
+        });
+        match choice {
+            Some(true) => self.keep_running(),
+            Some(false) => {
+                self.close_prompt = false;
+                self.quit(ctx);
+            }
+            None if cancel || resp.should_close() => self.close_prompt = false,
+            None => {}
+        }
+    }
+
     fn drop_overlay(&self, ctx: &egui::Context) {
         let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
         let t = ctx.animate_bool(Id::new("drop-overlay"), hovering);
@@ -480,6 +629,16 @@ impl SkiffApp {
 
 impl eframe::App for SkiffApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.shell.set_focused(ctx.input(|i| i.viewport().focused.unwrap_or(true)));
+        for r in self.shell.take_requests() {
+            match r {
+                Request::Quit => self.on_quit_requested(ctx),
+            }
+        }
+        if ctx.input(|i| i.viewport().close_requested()) && !self.quitting {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.on_close_requested(ctx);
+        }
         self.poll(ctx);
 
         egui::SidePanel::left("sidebar")
@@ -500,6 +659,7 @@ impl eframe::App for SkiffApp {
 
         views::incoming::show(self, ctx);
         self.manual_dialog(ctx);
+        self.close_dialog(ctx);
         self.drop_overlay(ctx);
         self.show_toasts(ctx);
 

@@ -38,6 +38,9 @@ pub struct Settings {
     pub port: u16,
     pub auto_accept_trusted: bool,
     pub trusted: Vec<TrustedDevice>,
+    /// Closing the window keeps Skiff running in the notification area (tray),
+    /// still visible to others and receiving. Off: closing quits when idle.
+    pub run_in_background: bool,
 }
 
 impl Default for Settings {
@@ -52,6 +55,7 @@ impl Default for Settings {
             port: DEFAULT_TRANSFER_PORT,
             auto_accept_trusted: true,
             trusted: Vec::new(),
+            run_in_background: false,
         }
     }
 }

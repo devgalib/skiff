@@ -21,7 +21,7 @@ pub mod transfer;
 
 pub use config::{Settings, TrustedDevice};
 pub use discovery::Peer;
-pub use engine::{Engine, IncomingRequest};
+pub use engine::{Engine, EngineWatch, IncomingRequest};
 pub use manifest::Root;
 pub use protocol::{DeviceInfo, Platform};
 pub use transfer::{Direction, Transfer, TransferStatus};

@@ -65,6 +65,10 @@ Name: "{group}\Skiff"; Filename: "{app}\skiff.exe"; IconFilename: "{app}\skiff.i
 Name: "{group}\Uninstall Skiff"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Skiff"; Filename: "{app}\skiff.exe"; IconFilename: "{app}\skiff.ico"; Tasks: desktopicon
 
+[Registry]
+; Notification name and icon registered by Skiff itself; removed on uninstall.
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\io.github.devgalib.Skiff"; Flags: uninsdeletekey dontcreatekey
+
 [Run]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Skiff"" dir=in action=allow program=""{app}\skiff.exe"" enable=yes profile=private,domain"; Flags: runhidden; Tasks: firewall
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Skiff CLI"" dir=in action=allow program=""{app}\skiff-cli.exe"" enable=yes profile=private,domain"; Flags: runhidden; Tasks: firewall

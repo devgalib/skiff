@@ -26,10 +26,28 @@ sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 tracing-subscriber.workspace = true
 png = { version = "0.17", optional = true }
 
-# Only to pick winit's X11 backend: winit 0.30 delivers dropped files on X11 but
-# not on native Wayland. Same version eframe already uses.
+# winit: only to pick its X11 backend; winit 0.30 delivers dropped files on X11
+# but not on native Wayland. Same version eframe already uses.
+# ksni + notify-rust: tray icon and notifications over D-Bus, pure Rust (no GTK).
 [target.'cfg(target_os = "linux")'.dependencies]
 winit = { version = "0.30", default-features = false, features = ["x11"] }
+ksni = "0.3"
+notify-rust = "4"
+tokio.workspace = true
+
+# Notification-area icon, taskbar progress and showing the hidden window.
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows = { version = "0.62", features = ["Foundation", "Data_Xml_Dom", "UI_Notifications"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 # Embeds the app icon and version info into skiff.exe.
 [target.'cfg(windows)'.build-dependencies]

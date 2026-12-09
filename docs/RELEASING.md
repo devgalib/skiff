@@ -1,28 +1,23 @@
 # Releasing Skiff
 
-There are two kinds of builds:
+Every push to `main` runs CI. A release is published automatically when the version number changes:
 
 | Trigger | Workflow | Result |
 |---|---|---|
 | Push to `main`, or a pull request | [CI](../.github/workflows/ci.yml) | Checks only: formatting, lints, tests on Linux, Windows and Fedora, metadata, dependency audit |
-| Push a tag like `v0.2.0` | [Release](../.github/workflows/release.yml) | Builds every package and publishes a GitHub Release |
+| CI passes on a `main` commit whose `Cargo.toml` version has no release yet | [Release](../.github/workflows/release.yml) | Builds every package from that commit, creates the tag `v<version>` and publishes a GitHub Release |
+| CI passes on a `main` commit whose version is already released | [Release](../.github/workflows/release.yml) | Nothing to do: the run stops after "Check version" |
+| Push a tag like `v0.2.0` by hand | [Release](../.github/workflows/release.yml) | Same as an automatic release; the tag must match `Cargo.toml` |
 | Run "Release" by hand in the Actions tab | [Release](../.github/workflows/release.yml) | Dry run: builds every package and keeps them as a workflow artifact, no release |
 
 ## Cutting a release
 
-1. Make sure CI on `main` is green.
-2. Bump `version` in the root `Cargo.toml` (for example `0.2.0`) and run `cargo build` so `Cargo.lock` updates.
-3. In `CHANGELOG.md`, rename the `[Unreleased]` notes to the new version and date, and add a fresh empty `[Unreleased]` section.
-4. Add a `<release>` entry in `packaging/linux/io.github.devgalib.Skiff.metainfo.xml`.
-5. Commit: `git commit -am "Release 0.2.0"` and push to `main`.
-6. Tag and push the tag:
+1. Bump `version` in the root `Cargo.toml` (for example `0.2.0`) and run `cargo build` so `Cargo.lock` updates.
+2. In `CHANGELOG.md`, rename the `[Unreleased]` notes to the new version and date, and add a fresh empty `[Unreleased]` section.
+3. Add a `<release>` entry in `packaging/linux/io.github.devgalib.Skiff.metainfo.xml`, and update `AppVersion` in `packaging/windows/skiff.iss`.
+4. Commit (`git commit -am "Release 0.2.0"`) and push to `main`, or merge a pull request that contains the bump.
 
-   ```bash
-   git tag v0.2.0
-   git push origin v0.2.0
-   ```
-
-The Release workflow checks that the tag matches `Cargo.toml`, builds everything and publishes the release with generated notes. A tag containing a hyphen (`v0.2.0-beta.1`) becomes a pre-release.
+That's all. When CI passes on that commit, the Release workflow builds every package from exactly that commit, creates the tag `v0.2.0` and publishes the release with generated notes, usually within 10 minutes. If CI fails, nothing is published; fix it and push again. A version containing a hyphen (`0.2.0-beta.1`) becomes a pre-release.
 
 ## What gets built
 

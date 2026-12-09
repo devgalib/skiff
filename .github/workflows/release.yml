@@ -1,11 +1,15 @@
-# Production builds.
+# Production builds and releases.
 #
-#   git tag v0.1.0 && git push origin v0.1.0
+# Releases happen on their own: bump `version` in Cargo.toml (and add a
+# CHANGELOG entry), push to main, and once CI passes on that commit this
+# workflow builds every package, writes SHA256SUMS.txt, records signed build
+# provenance (verify with: gh attestation verify <file> --repo devgalib/skiff),
+# creates the tag v<version> and publishes the GitHub Release. Commits that
+# don't change the version are skipped, because their tag already exists.
+# A version with a hyphen (0.2.0-beta.1) is published as a pre-release.
 #
-# builds every package below, writes SHA256SUMS.txt, records signed build
-# provenance (verify with: gh attestation verify <file> --repo devgalib/skiff)
-# and publishes a GitHub Release. The tag must match the version in Cargo.toml.
-# A tag with a hyphen (v0.2.0-beta.1) is published as a pre-release.
+# Pushing a tag by hand (git tag v0.2.0 && git push origin v0.2.0) still works;
+# the tag must match the version in Cargo.toml.
 #
 # Running this workflow by hand (Actions > Release > Run workflow) is a dry run:
 # it builds everything and uploads the files as a workflow artifact, without
@@ -16,6 +20,10 @@
 name: Release
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   push:
     tags: ["v*"]
   workflow_dispatch:
@@ -34,23 +42,64 @@ env:
 jobs:
   version:
     name: Check version
+    # After CI, only for a successful run on a push to main.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      sha: ${{ steps.v.outputs.sha }}
+      build: ${{ steps.v.outputs.build }}
+      publish: ${{ steps.v.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # After CI, build exactly the commit CI tested, not a newer one.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - id: v
+        env:
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           ver=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
-          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$ver" ]]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match the Cargo.toml version $ver. Bump the version first."
-            exit 1
-          fi
-          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          tag="v$ver"
+          build=true
+          publish=false
+          case "$EVENT" in
+            push)
+              if [[ "$GITHUB_REF_NAME" != "$tag" ]]; then
+                echo "::error::Tag $GITHUB_REF_NAME does not match the Cargo.toml version $ver. Bump the version first."
+                exit 1
+              fi
+              publish=true
+              ;;
+            workflow_run)
+              if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+                echo "$tag is already released; nothing to publish for this commit."
+                build=false
+              else
+                echo "Version $ver has no release yet: building and publishing $tag from $SHA."
+                publish=true
+              fi
+              ;;
+            *)
+              echo "Dry run: building $ver without publishing."
+              ;;
+          esac
+          {
+            echo "version=$ver"
+            echo "tag=$tag"
+            echo "sha=$SHA"
+            echo "build=$build"
+            echo "publish=$publish"
+          } >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux ${{ matrix.arch }}
     needs: version
+    if: needs.version.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +112,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - name: Install build and packaging tools
         run: >
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
@@ -93,6 +144,7 @@ jobs:
   windows:
     name: Windows ${{ matrix.arch }}
     needs: version
+    if: needs.version.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -108,6 +160,8 @@ jobs:
       SIGN_CERT: ${{ secrets.WINDOWS_CERTIFICATE }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.sha }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -159,21 +213,23 @@ jobs:
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Attest build provenance
-        if: github.ref_type == 'tag'
+        if: needs.version.outputs.publish == 'true'
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dist/*"
       - name: Create the GitHub Release
-        if: github.ref_type == 'tag'
+        if: needs.version.outputs.publish == 'true'
         uses: softprops/action-gh-release@v3
         with:
           name: Skiff ${{ needs.version.outputs.version }}
+          tag_name: ${{ needs.version.outputs.tag }}
+          target_commitish: ${{ needs.version.outputs.sha }}
           files: dist/*
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(needs.version.outputs.version, '-') }}
           fail_on_unmatched_files: true
       - name: Upload dry-run packages
-        if: github.ref_type != 'tag'
+        if: needs.version.outputs.publish != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: skiff-${{ needs.version.outputs.version }}-packages

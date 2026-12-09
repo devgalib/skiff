@@ -20,8 +20,12 @@ Actions run for that commit has finished successfully. Follow this loop after
    python -I .agents/skills/watch-ci/watch_ci.py <sha>
    ```
 
-   - Add `--min-runs 2` when you also started a workflow by hand on the same
-     commit (for example CI plus a Release dry run), so the watcher waits for both.
+   - For a push to `main`, add `--min-runs 2 --settle 900`: CI runs first,
+     and when it passes the Release workflow starts on the same commit. It
+     publishes a release when the `Cargo.toml` version is new, and otherwise
+     stops after "Check version". Wait for both.
+   - Also use `--min-runs 2` when you started a workflow by hand on the same
+     commit (for example a Release dry run).
    - The watcher needs no extra tools. It authenticates with `GH_TOKEN`,
      `GITHUB_TOKEN` or the `gh` CLI's login when one is available (polls every
      30 s); otherwise it polls anonymously every 90 s and waits out GitHub's
@@ -80,7 +84,7 @@ Actions run for that commit has finished successfully. Follow this loop after
 | What | Where |
 |---|---|
 | CI (every push and PR) | `.github/workflows/ci.yml` |
-| Release (tag `v*`, or run by hand for a dry run) | `.github/workflows/release.yml` |
+| Release (automatic after CI on a version bump; a tag `v*`; or by hand as a dry run) | `.github/workflows/release.yml`, steps in `docs/RELEASING.md` |
 | Linux packaging (tar, deb, rpm, AppImage) | `scripts/package-linux.sh`, `packaging/linux/skiff.spec` |
 | Windows packaging (zip, Inno Setup installer) | `scripts/build-windows.ps1`, `packaging/windows/skiff.iss` |
 | Dependency policy | `deny.toml` |

@@ -5,11 +5,20 @@ version = 2
 # Fail on vulnerabilities everywhere; on "unmaintained" notices only for direct dependencies.
 unmaintained = "workspace"
 yanked = "warn"
-ignore = []
+ignore = [
+    # quick-xml 0.30 (CPU / memory DoS on crafted XML). Reached only via
+    # eframe 0.31 -> accesskit_unix -> zbus_xml, which parses D-Bus introspection
+    # data from the local accessibility bus, never network or file input from
+    # peers. zbus_xml 4 pins quick-xml ^0.30. Remove once eframe is upgraded.
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml via zbus_xml; local D-Bus input only, fixed by the eframe upgrade" },
+    { id = "RUSTSEC-2026-0195", reason = "quick-xml via zbus_xml; local D-Bus input only, fixed by the eframe upgrade" },
+]
 
 [licenses]
 version = 2
 confidence-threshold = 0.9
+# Entries kept for future dependencies are not an error.
+unused-allowed-license = "allow"
 # Every license here is compatible with distributing Skiff under GPL-3.0-or-later.
 allow = [
     "MIT",

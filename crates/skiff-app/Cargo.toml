@@ -24,7 +24,7 @@ eframe = "0.31"
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
 sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 tracing-subscriber.workspace = true
-png = { version = "0.17", optional = true }
+png = { version = "0.18", optional = true }
 
 # winit: only to pick its X11 backend; winit 0.30 delivers dropped files on X11
 # but not on native Wayland. Same version eframe already uses.

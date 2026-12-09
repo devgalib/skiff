@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>Skiff</short>
+  <description>Skiff local file sharing: device discovery (UDP 47800) and transfers (TCP 47801).</description>
+  <port protocol="udp" port="47800"/>
+  <port protocol="tcp" port="47801"/>
+</service>

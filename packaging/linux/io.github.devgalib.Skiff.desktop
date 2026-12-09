@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Skiff
+GenericName=File Sharing
+Comment=Send files and whole folders to nearby devices over Wi-Fi
+Exec=skiff
+Icon=io.github.devgalib.Skiff
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+Keywords=share;send;transfer;wifi;lan;files;folder;
+StartupNotify=true
+StartupWMClass=io.github.devgalib.Skiff

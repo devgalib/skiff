@@ -1,0 +1,27 @@
+[package]
+name = "skiff-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+description = "Discovery and parallel, memory-bounded transfer engine for Skiff."
+
+[dependencies]
+anyhow.workspace = true
+bytes.workspace = true
+directories.workspace = true
+hostname.workspace = true
+if-addrs.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+socket2.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+walkdir.workspace = true
+xxhash-rust.workspace = true

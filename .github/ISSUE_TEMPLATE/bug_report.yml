@@ -1,0 +1,84 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem.
+        **Found a security issue?** Please don't file it here; follow [SECURITY.md](https://github.com/devgalib/skiff/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the problem, and what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Skiff on both computers
+        2. Send a 20 GB folder to ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skiff version
+      description: Shown under Settings > About, or run `skiff-cli --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: sender-os
+    attributes:
+      label: Operating systems involved
+      multiple: true
+      options:
+        - Windows 11
+        - Windows 10
+        - Fedora
+        - Ubuntu / Debian / Mint
+        - Other Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install Skiff?
+      multiple: true
+      options:
+        - Windows installer (.exe)
+        - Windows portable (.zip)
+        - RPM
+        - DEB
+        - AppImage
+        - tar.gz
+        - Built from source
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options:
+        - Both devices on the same Wi-Fi
+        - One on Wi-Fi, one on Ethernet
+        - Both on Ethernet
+        - Other (describe above)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Optional. Run the app or CLI with `SKIFF_LOG=debug` set and paste the relevant output.
+        Remove anything you consider private (device names, IP addresses, file names).
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this hasn't been reported yet.
+          required: true

@@ -1,0 +1,47 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/skiff-core",
+    "crates/skiff-app",
+    "crates/skiff-cli",
+]
+default-members = ["crates/skiff-app", "crates/skiff-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+rust-version = "1.89"
+authors = ["devgalib and Skiff contributors"]
+description = "Fast, flexible file and folder sharing over your local Wi-Fi network."
+repository = "https://github.com/devgalib/skiff"
+
+[workspace.dependencies]
+skiff-core = { path = "crates/skiff-core" }
+anyhow = "1"
+bytes = "1"
+directories = "5"
+hostname = "0.4"
+if-addrs = "0.13"
+parking_lot = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socket2 = { version = "0.5", features = ["all"] }
+tokio = { version = "1.40", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter"] }
+uuid = { version = "1", features = ["v4"] }
+walkdir = "2"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Keep dev builds of the GUI responsive.
+[profile.dev.package."*"]
+opt-level = 2

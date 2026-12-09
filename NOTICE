@@ -1,0 +1,44 @@
+Skiff
+Copyright (C) 2026 devgalib and Skiff contributors
+https://github.com/devgalib/skiff
+
+Skiff is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+Skiff is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License in the LICENSE file
+for more details.
+
+
+ADDITIONAL TERMS (GNU GPL version 3, section 7)
+-----------------------------------------------
+
+As permitted by section 7 of the GNU General Public License version 3, the
+following additional terms apply to Skiff. They are part of the license under
+which you receive Skiff.
+
+1. Author attribution (section 7b).
+   Any copy of Skiff, or of a work based on it, that you convey must preserve
+   the copyright notice above and this NOTICE file. If the work displays
+   Appropriate Legal Notices or an "About" screen, it must keep the line:
+
+       Based on Skiff by devgalib - https://github.com/devgalib/skiff
+
+2. No misrepresentation of origin (section 7c).
+   You may not misrepresent the origin of Skiff or claim that you wrote it.
+   A modified version must be clearly marked as modified and as different
+   from the original, for example in its name, its "About" screen and its
+   release notes.
+
+3. Names and logos (section 7e).
+   This license does not grant permission to use the name "Skiff", the Skiff
+   logo or app icon, or the application ID "io.github.devgalib.Skiff" for a
+   modified version. A modified version that you convey must use a different
+   name, icon and application ID. Contributions merged into
+   https://github.com/devgalib/skiff are not affected. See TRADEMARKS.md.
+
+Third-party components keep their own licenses; see the license notices of the
+Rust crates listed in Cargo.lock.

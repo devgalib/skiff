@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.devgalib.Skiff</id>
+  <name>Skiff</name>
+  <summary>Send files and whole folders to nearby devices over Wi-Fi</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.devgalib">
+    <name>devgalib and Skiff contributors</name>
+  </developer>
+  <launchable type="desktop-id">io.github.devgalib.Skiff.desktop</launchable>
+  <provides>
+    <binary>skiff</binary>
+    <binary>skiff-cli</binary>
+  </provides>
+  <description>
+    <p>
+      Skiff finds other computers on your local network and sends files, folders
+      or any mix of the two directly between them. No cloud, no accounts and no size limits.
+    </p>
+    <ul>
+      <li>Automatic device discovery on the same Wi-Fi, or connect by IP</li>
+      <li>Parallel connections and a configurable memory budget for very large files</li>
+      <li>Pause, resume and cancel; queue new transfers while others run</li>
+      <li>Every chunk is checksummed; lost chunks are resent automatically</li>
+      <li>The receiver approves every transfer; trusted devices can auto-accept</li>
+    </ul>
+  </description>
+  <url type="homepage">https://github.com/devgalib/skiff</url>
+  <url type="bugtracker">https://github.com/devgalib/skiff/issues</url>
+  <url type="vcs-browser">https://github.com/devgalib/skiff</url>
+  <url type="contribute">https://github.com/devgalib/skiff/blob/main/CONTRIBUTING.md</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A folder transfer in progress</caption>
+      <image>https://raw.githubusercontent.com/devgalib/skiff/main/docs/screenshots/transfers.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings, including memory and parallel connection limits</caption>
+      <image>https://raw.githubusercontent.com/devgalib/skiff/main/docs/screenshots/settings.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+  <keywords>
+    <keyword>share</keyword>
+    <keyword>send</keyword>
+    <keyword>transfer</keyword>
+    <keyword>wifi</keyword>
+    <keyword>lan</keyword>
+  </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#a9b9ff</color>
+    <color type="primary" scheme_preference="dark">#2b3a7a</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-09">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

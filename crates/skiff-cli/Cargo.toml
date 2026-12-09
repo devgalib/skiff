@@ -1,0 +1,19 @@
+[package]
+name = "skiff-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+description = "Command-line sender/receiver for Skiff (headless machines, scripting)."
+
+[[bin]]
+name = "skiff-cli"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+skiff-core.workspace = true
+tracing-subscriber.workspace = true

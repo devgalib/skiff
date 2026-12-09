@@ -1,0 +1,17 @@
+/target
+/dist
+*.skiffpart
+
+# Editors and OS files
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Never commit signing material or secrets
+*.pfx
+*.p12
+*.key
+*.pem
+.env

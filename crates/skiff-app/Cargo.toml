@@ -21,7 +21,7 @@ screenshot = ["dep:png"]
 [dependencies]
 skiff-core.workspace = true
 eframe = "0.31"
-rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
+rfd = { version = "0.16", default-features = false, features = ["xdg-portal", "tokio"] }
 sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 tracing-subscriber.workspace = true
 png = { version = "0.17", optional = true }
